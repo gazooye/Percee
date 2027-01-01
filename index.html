@@ -127,7 +127,7 @@ dialog div:last-of-type{margin:0}#askh{display:flex;justify-content:space-betwee
 .mono #black i{box-shadow:0 3px 0 #3b3d41,0 6px 8px #0007}.mono #white i{box-shadow:0 3px 0 #b3aa97,0 6px 8px #0006}
 @media(max-height:520px){dialog{padding:14px 18px}dialog h2{display:none}#games svg{width:30px;height:30px}dialog div,dialog p{margin-bottom:8px}#rules{min-height:0}}
 </style>
-<dialog id="ask" aria-labelledby="askh"><h2 id="askh">New game <small id="ver">Version 17, 1 January 2027</small></h2><div id="games"></div><p id="rules"></p><h3>Board size</h3><div id="sizes"></div><div id="vars" hidden><h3>Variants</h3><div><button id="vpush">Push</button><button id="vep">En passant</button></div><h3>Goal</h3><div><button id="mcount">Across</button><button id="mlead">Instant advantage</button></div><div class="step"><span id="goall">Pawns across</span><button id="less" aria-label="Fewer">−</button><output id="goal" aria-labelledby="goall">1</output><button id="plus" aria-label="More">+</button><button id="most" aria-label="Infinity: most pawns across wins">∞</button></div><p id="vtext"></p></div><h3 id="foeh">Opponent</h3><div id="foe"></div><div id="pal" hidden><span>Playing with your friend online</span><button id="part">Leave</button></div><h3 id="meh">You play</h3><div id="me"></div><div id="joinbox" hidden><h3>Or join a friend's game</h3><div class="join"><input id="code" placeholder="Paste link or code" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link or code from your friend"><button id="join">Join</button></div></div><p id="warn">Starting clears the game you're playing.</p><div class="foot"><button id="no">Cancel</button><button id="yes">Start</button></div></dialog>
+<dialog id="ask" aria-labelledby="askh"><h2 id="askh">New game <small id="ver">Version 18, 1 January 2027</small></h2><div id="games"></div><p id="rules"></p><h3>Board size</h3><div id="sizes"></div><div id="vars" hidden><h3>Variants</h3><div><button id="vpush">Push</button><button id="vep">En passant</button></div><h3>Goal</h3><div><button id="mcount">Across</button><button id="mlead">Instant advantage</button></div><div class="step"><span id="goall">Pawns across</span><button id="less" aria-label="Fewer">−</button><output id="goal" aria-labelledby="goall">1</output><button id="plus" aria-label="More">+</button><button id="most" aria-label="Infinity: most pawns across wins">∞</button></div><p id="vtext"></p></div><h3 id="foeh">Opponent</h3><div id="foe"></div><div id="pal" hidden><span>Playing with your friend online</span><button id="part">Leave</button></div><h3 id="meh">You play</h3><div id="me"></div><p id="either" hidden>Online, either of you can make the first move.</p><div id="joinbox" hidden><h3>Or join a friend's game</h3><div class="join"><input id="code" placeholder="Paste link or code" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link or code from your friend"><button id="join">Join</button></div></div><p id="warn">Starting clears the game you're playing.</p><div class="foot"><button id="no">Cancel</button><button id="yes">Start</button></div></dialog>
 
 
 <dialog id="set" aria-labelledby="seth"><h2 id="seth">More</h2><div class="tools"><button id="face" aria-pressed="false" aria-label="Turn White's panel to face a player opposite"><svg viewBox="0 0 24 24"><path d="M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4"/></svg><span>Face to face</span></button>
@@ -231,11 +231,11 @@ const area=(b,n)=>{ // stones plus the empty regions that touch one colour only
 GAMES.sygo={name:'Sygo',sizes:[9,13,19],size:19,flip:true,points:true,starts:2,felt:['#e7bd6c','#d2a04c','#a97430','#3d2408'],full:n=>n*n,
   rules:'Each turn, start one new group, or grow any of your groups by one stone each. Surround a group completely and it flips to your colour. When both players pass, stones plus surrounded points win.',
   setup:n=>Array(n*n).fill(0),
-  // White starts. While nobody has grown yet, Black may grow and also add a stone in the same turn.
+  // White starts (online, whoever moves first). While nobody has grown yet, the second player may grow and also add a stone in the same turn.
   moves(b,p,n,s){const d=s.grow?s.grow.d:Array(n*n).fill(0),both=!s.grow||s.grow.both,out=[];
     b.forEach((v,to)=>{if(v)return;const g=beside(to,n).some(k=>b[k]===p);if((g||both)&&put(b,n,to,p,g?d:null))out.push({from:-1,to,grow:g})});return out},
   play(b,p,n,m,s){
-    const foe=3-p,next={b,mv:m,last:m.act?s.last:m.to,dots:s.dots||[],passed:0,over:false,turn:foe,grow:null,grown:s.grown,passes:0};
+    const foe=3-p,starter=s.starter||(s.mv?2:p),next={starter,b,mv:m,last:m.act?s.last:m.to,dots:s.dots||[],passed:0,over:false,turn:foe,grow:null,grown:s.grown,passes:0};
     if(m.act){
       if(s.grow)return next;
       if(s.passes){const a=area(b,n),w=a[1]>a[2]?1:a[1]<a[2]?2:0;return{...next,turn:p,over:true,win:w,area:a}}
@@ -244,7 +244,7 @@ GAMES.sygo={name:'Sygo',sizes:[9,13,19],size:19,flip:true,points:true,starts:2,f
     const r=put(b,n,m.to,p,m.grow?s.grow?s.grow.d:Array(n*n).fill(0):null);
     next.b=r.b;next.dots=s.grow?[...next.dots,m.to]:[m.to];
     if(m.grow){
-      const q={...next,turn:p,grown:true,grow:{d:r.d,both:s.grow?s.grow.both:p===1&&!s.grown}};
+      const q={...next,turn:p,grown:true,grow:{d:r.d,both:s.grow?s.grow.both:p!==starter&&!s.grown}};
       if(this.moves(q.b,p,n,q).length)return q; // more groups may still grow
       next.grown=true;
     }
@@ -382,7 +382,7 @@ function playOut(n,s,level){
   };
   const score=()=>{const k=++mark;let a=0,b=0;for(const c of cells)if(B[c]===1)a++;else if(B[c]===2)b++;else if(see[c]!==k){let m=1,t=0;Q[0]=c;see[c]=k;for(let i=0;i<m;i++)for(const d of D){const e=Q[i]+d;if(B[e])t|=B[e]===3?0:B[e];else if(see[e]!==k){see[e]=k;Q[m++]=e}}if(t===1)a+=m;else if(t===2)b+=m}return a-b};
   const p=s.turn,base=new Int8Array(Z).fill(3);cells.forEach((c,i)=>base[c]=s.b[i]);
-  const t0=performance.now(),ms=[90,500,1900][level-1],arms=new Map,sign=p===1?1:-1,both=p===1&&!s.grown;
+  const t0=performance.now(),ms=[90,500,1900][level-1],arms=new Map,sign=p===1?1:-1,both=p!==(s.starter||(s.mv?2:p))&&!s.grown;
   B.set(base);const now=score()*sign;
   if(s.passes&&now>0)return{moves:[{act:true}],games:0}; // the other side passed and we are ahead
   const keep=[6,14,26][level-1],legal=steps=>{let q=s;const g=GAMES.sygo,out=[];for(const m of steps){if(q.turn!==p||q.over)break;if(!g.moves(q.b,p,n,q).some(x=>x.to===m.to&&x.grow===m.grow))continue;const mv={from:-1,...m};out.push(mv);q=g.play(q.b,p,n,mv,q)}if(q.turn===p&&q.grow)out.push({act:true});return{out,q}};
@@ -421,6 +421,7 @@ const legal=s=>{if(s.over)return[];let m=known.get(s);if(!m)known.set(s,m=game()
 // net: null, or {role:'host'|'guest', id:the host's peer ID, side:the colour played on this device}
 const away=s=>bot(s)||!!G.net&&!s.over&&(s.turn!==G.net.side||!linked);
 let linked=false;
+const open=()=>!!G.net&&linked&&G.n===0; // online, whoever moves first starts, in either colour
 let auto=false,fast=false; // fast: no one-second minimum. autoplay: the computer plays every side
 const bot=s=>!s.over&&(auto||robot(s)),rules=()=>cur().opt||game().opt;
 const robot=s=>!!G.ai&&!s.over&&s.turn===G.ai.side; // ai: null for two people, or {side, level}
@@ -732,6 +733,7 @@ function grid(){
   cells=[...$('grid').children];anim=[];ghosts=[];sel=-1;
 }
 function render(){
+  if(open()&&cur().turn!==G.net.side)G.h=[{...G.h[0],turn:G.net.side}];
   const s=cur(),now=performance.now(),g=game();
   const n=s.area||[0,count(s.b,1),count(s.b,2)],d=Math.abs(n[1]-n[2]),win=s.over?(s.win??most(s.b)):0,lead=s.over?win:s.turn,bs=$('board').style;
   // square root, so that a lead of one or two stones already shows
@@ -748,13 +750,13 @@ function render(){
     if(s.over){big=!win?'Draw':on?NAME[p]+' wins':NAME[p];small=on?s.why??`By ${d} ${s.area?'points, land included':d===1?'stone':'stones'}`:'Game over'}
     else if(on&&bot(s)){big=auto?NAME[p]:'Thinking';small=(auto?'Autoplay, ':'Computer, ')+LEVEL[G.ai?G.ai.level:2]}
     else if(on&&G.net&&p!==G.net.side){big='Their turn';small=whereabouts()}
-    else if(on){big='Your turn';small=note||(G.net&&!linked?netNote:G.game==='sygo'?s.grow?s.grow.both?'Grow, then add one':'Grow others, or stop':s.passes?NAME[3-p]+' passed':'Add a stone or grow':s.passed?`${NAME[s.passed]} can't move, play again`:sel>=0?'Now choose a square':g.pick?`Tap a ${g.sided?'pawn':'stone'} to move`:NAME[p]+' to play')}
+    else if(on){big='Your turn';small=note||(G.net&&!linked?netNote:open()?'Either of you can start':G.game==='sygo'?s.grow?s.grow.both?'Grow, then add one':'Grow others, or stop':s.passes?NAME[3-p]+' passed':'Add a stone or grow':s.passed?`${NAME[s.passed]} can't move, play again`:sel>=0?'Now choose a square':g.pick?`Tap a ${g.sided?'pawn':'stone'} to move`:NAME[p]+' to play')}
     else if(s.passed===p)small=s.passes?'Passed':'No move, turn skipped';
     else if(G.net&&G.net.side!==p)small=whereabouts();
     else if(G.net&&note)small=note;
     else if(G.ai&&G.ai.side===p)small='Computer, '+LEVEL[G.ai.level];
     const o=rules();
-    if(o&&(o.goal>1||o.mode==='most')&&!s.over&&!(note&&(on||G.net&&p===G.net.side))&&!(G.net&&!linked)){
+    if(o&&(o.goal>1||o.mode==='most')&&!s.over&&!(note&&(on||G.net&&p===G.net.side))&&!(on&&open())&&!(G.net&&!linked)){
       const a=g.across(s.b,p,N),up=a-g.across(s.b,3-p,N);
       small=o.mode==='most'?`${a} across`:o.mode==='lead'?`${a} across, ${up>0?up+' of '+o.goal+' ahead':'needs '+o.goal+' ahead'}`:`${a} of ${o.goal} across`;
     }
@@ -929,7 +931,7 @@ function dial(my){
   clearTimeout(timer);timer=setTimeout(()=>{if(my===line&&!linked){c.close();dial(my)}},9000);
 }
 function wire(c,my){
-  c.on('open',()=>{if(my===line&&G.net.role==='guest'){conn=c;c.send({t:'hi',me:ME,v:4,...here4()})}});
+  c.on('open',()=>{if(my===line&&G.net.role==='guest'){conn=c;c.send({t:'hi',me:ME,v:5,...here4()})}});
   c.on('data',d=>{if(my===line&&d&&typeof d==='object')hear(c,d)});
   c.on('close',()=>{if(my===line&&c===conn)lost()});
   c.on('error',()=>{});
@@ -940,14 +942,13 @@ function lost(){
   say(G.net.role==='host'?'Waiting for your friend':'Reconnecting');
   if(G.net.role==='guest'){const my=line;clearTimeout(timer);timer=setTimeout(()=>dial(my),1000)}
 }
-const sync=()=>send({t:'game',...here4(),game:G.game,size:G.size,side:3-G.net.side,opt:cur().opt,moves:G.h.slice(1,G.n+1).map(s=>pack(s.mv))});
-const plain=o=>!o||!o.push&&o.goal===1&&o.mode!=='most';
-const unsure=()=>G.net.role==='host'?sync():send({t:'hi',me:ME,v:4,...here4()});
+const sync=()=>send({t:'game',v:5,first:G.h[0].turn,...here4(),game:G.game,size:G.size,side:3-G.net.side,opt:cur().opt,moves:G.h.slice(1,G.n+1).map(s=>pack(s.mv))});
+const unsure=()=>G.net.role==='host'?sync():send({t:'hi',me:ME,v:5,...here4()});
 function hear(c,d){
   const host=G.net.role==='host';
   if(host&&d.t==='hi'){
     if(linked&&c!==conn&&d.me!==G.net.guest){try{c.send({t:'full'})}catch{}setTimeout(()=>c.close(),800);return}
-    if((d.v|0)<3&&!plain(cur().opt))return say('Your friend needs the newest version');
+    if((d.v|0)<5)return say('Your friend needs the newest version');
     const old=conn;conn=c;if(old&&old!==c)old.close();
     G.net.guest=String(d.me).slice(0,32);rival=d.v|0;heard=Date.now();gone=d.on===false?Date.now():0;met=linked=true;sync();say('Connected');if($('net').open)$('net').close();return;
   }
@@ -962,7 +963,9 @@ function hear(c,d){
   if(d.t==='bye'){if(host)return lost();hang();return say('Your friend left')}
   if(!host&&d.t==='game')return take(d);
   if(d.t==='move'){
-    const m=!stepping&&d.n===G.n&&s.turn!==G.net.side&&unpack(s,d.m);
+    if(!host&&d.n===0&&G.n===1)return; // both started at once: the host's move stands and is on its way
+    if(d.n===0&&open()&&!stepping)G.h=[{...G.h[0],turn:3-G.net.side}];
+    const from=cur(),m=!stepping&&d.n===G.n&&from.turn!==G.net.side&&unpack(from,d.m);
     if(!m)return unsure();
     commit(m,true);const t=cur();return void notify(t.over?'The game is over':t.turn===G.net.side?'Your turn':'Your friend has moved');
   }
@@ -977,13 +980,14 @@ function hear(c,d){
 }
 function take(d){ // the guest rebuilds the host's game by replaying it
   const q=setup(d);if(!q||!Array.isArray(d.moves))return;
-  const opt=q.opt;offer=null;withdraw();
-  const same=JSON.stringify(opt)===JSON.stringify(cur().opt&&{push:cur().opt.push,ep:cur().opt.ep,goal:cur().opt.goal,mode:cur().opt.mode})&&linked===false&&G.game===d.game&&G.size===d.size&&G.n===d.moves.length&&G.h.slice(1,G.n+1).every((s,i)=>String(pack(s.mv))===String(d.moves[i]));
+  if((d.v|0)<5)return say('Your friend needs the newest version');
+  const opt=q.opt,late=linked&&G.n===1&&G.h[0].turn===G.net.side&&d.moves.length===1&&d.first!==G.net.side;offer=null;withdraw();
+  const same=JSON.stringify(opt)===JSON.stringify(cur().opt&&{push:cur().opt.push,ep:cur().opt.ep,goal:cur().opt.goal,mode:cur().opt.mode})&&linked===false&&G.game===d.game&&G.size===d.size&&G.n===d.moves.length&&(!G.n||G.h[0].turn===d.first)&&G.h.slice(1,G.n+1).every((s,i)=>String(pack(s.mv))===String(d.moves[i]));
   clearTimeout(timer);clearTimeout(stepping);stepping=0;G.net.side=d.side;
   if(!same){
-    G.game=d.game;G.size=N=d.size;const h=[first(d.game,d.size,opt)];
+    G.game=d.game;G.size=N=d.size;const h=[first(d.game,d.size,opt)];if(d.moves.length&&[1,2].includes(d.first))h[0].turn=d.first;
     for(const a of d.moves){const m=unpack(h[h.length-1],a);if(!m)break;h.push(extend(h,m))}
-    G.h=h;G.n=h.length-1;note='';grid();resize();clearBubbles();if(!G.n)drop();
+    G.h=h;G.n=h.length-1;note='';grid();resize();clearBubbles();if(!G.n)drop();if(late)note='Your friend was first';
   }
   if(!linked||d.on)gone=d.on===false?gone||Date.now():0;
   met=linked=true;say('Connected');if($('net').open)$('net').close();
@@ -1091,9 +1095,8 @@ function showNet(why){
 }
 $('copy').onclick=async()=>{const i=$('link');i.select();let ok=false;try{await navigator.clipboard.writeText(i.value);ok=true}catch{try{ok=document.execCommand('copy')}catch{}}$('copy').textContent=ok?'Copied':'Select it'};
 $('share').hidden=!navigator.share;
-$('share').onclick=()=>{ // a file address is refused as a link, so it goes as text
-  const url=$('link').value,text=met?'Come back to our game of '+game().name+'!':'Play '+game().name+' with me!',d=location.protocol.startsWith('http')?{title:'Percée',text,url}:{title:'Percée',text:text+' '+url};
-  navigator.share(d).catch(()=>{});
+$('share').onclick=()=>{
+  navigator.share({text:'Play with me '+$('link').value}).catch(()=>{});
 };
 $('nok').onclick=()=>$('net').close();
 $('part').onclick=()=>{$('ask').close();if(G.net)$('leave').onclick()};
@@ -1167,7 +1170,7 @@ function menu(){
   $('rules').textContent=g.rules;
   $('sizes').innerHTML=g.sizes.map(n=>`<button data-n="${n}" aria-pressed="${n===pickN}">${n}×${n}</button>`).join('');
   const row=(id,list,on)=>$(id).innerHTML=list.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v===on}">${t}</button>`).join('');
-  row('foe',[[0,'Friend here'],[9,'Friend online'],[1,'Easy'],[2,'Medium'],[3,'Hard']],pickA);row('me',[[1,g.starts===2?'Black':'Black, first'],[2,g.starts===2?'White, first':'White']],pickP);
+  $('either').hidden=pickA!==9;row('foe',[[0,'Friend here'],[9,'Friend online'],[1,'Easy'],[2,'Medium'],[3,'Hard']],pickA);row('me',pickA===9?[[1,'Black'],[2,'White']]:[[1,g.starts===2?'Black':'Black, first'],[2,g.starts===2?'White, first':'White']],pickP);
   $('vars').hidden=!g.opt;if(g.opt){
     const o=pickO,lead=o.mode==='lead',most=o.mode==='most';o.goal=Math.min(o.goal,pickN);
     $('vpush').setAttribute('aria-pressed',o.push);$('vep').setAttribute('aria-pressed',o.ep);$('mcount').setAttribute('aria-pressed',!lead);$('mlead').setAttribute('aria-pressed',lead);
