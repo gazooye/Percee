@@ -24,7 +24,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);m
 <style>
 .side{display:flex;align-items:center;gap:14px;padding:10px 18px;border-radius:18px;min-height:78px;color:var(--mute);transition:background-color .35s,color .35s,transform .4s}
 .side i{flex:none;width:44px;height:44px;border-radius:50%;transform:scale(.8);transition:transform .35s}
-#black{grid-area:black}#white{grid-area:white}
+#black{grid-area:black}#white{grid-area:white}.round #black{grid-area:white}.round #white{grid-area:black}
 #black i{background:radial-gradient(circle at 34% 26%,#777b80,#2b2d30 34%,#0c0c0d 75%);box-shadow:0 3px 0 #e9e5da,0 6px 8px #0007}
 #white i{background:radial-gradient(circle at 34% 26%,#fff,#f4f1e9 45%,#cbc4b4);box-shadow:0 3px 0 #1b1c1e,0 6px 8px #0006}
 .side p{margin:0;flex:1}.side b{display:block;font-weight:700;font-size:20px;line-height:1.1}
@@ -33,6 +33,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);m
 .side button{min-height:48px;min-width:72px;padding:0 14px;border-radius:12px;background:#fff;color:#1a1b1d;font-weight:700;font-size:17px}.side button[hidden]{display:none}.side b{white-space:nowrap}
 @media(max-aspect-ratio:1/1) and (max-width:480px){.side:has(button:not([hidden])){gap:10px;padding-inline:14px}.side:has(button:not([hidden])) b{font-size:23px!important}.side:has(button:not([hidden])) small{font-size:13px}.side button{min-width:60px;padding:0 10px}.side.on:has(button[data-link]:not([data-link=""],[hidden])) b{font-size:18px!important}}
 .side.on{background:var(--red);color:#fff}.side.on b{font-size:clamp(24px,6.5vw,32px)}.side.on i{transform:none}
+.side.dull,.side.on.dull{background:#642219;color:#f3dcd7}
 /* the friend's presence: green with the app open, amber away, grey unreachable */
 .side i{position:relative}.side i::after{content:"";position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;border:2px solid #222221;display:none}
 .side i.here::after{display:block;background:#3ccb6c}.side i.away::after{display:block;background:#f2b233}.side i.off::after{display:block;background:#8b8a85}
@@ -127,7 +128,7 @@ dialog div:last-of-type{margin:0}#askh{display:flex;justify-content:space-betwee
 .mono #black i{box-shadow:0 3px 0 #3b3d41,0 6px 8px #0007}.mono #white i{box-shadow:0 3px 0 #b3aa97,0 6px 8px #0006}
 @media(max-height:520px){dialog{padding:14px 18px}dialog h2{display:none}#games svg{width:30px;height:30px}dialog div,dialog p{margin-bottom:8px}#rules{min-height:0}}
 </style>
-<dialog id="ask" aria-labelledby="askh"><h2 id="askh">New game <small id="ver">Version 18, 1 January 2027</small></h2><div id="games"></div><p id="rules"></p><h3>Board size</h3><div id="sizes"></div><div id="vars" hidden><h3>Variants</h3><div><button id="vpush">Push</button><button id="vep">En passant</button></div><h3>Goal</h3><div><button id="mcount">Across</button><button id="mlead">Instant advantage</button></div><div class="step"><span id="goall">Pawns across</span><button id="less" aria-label="Fewer">−</button><output id="goal" aria-labelledby="goall">1</output><button id="plus" aria-label="More">+</button><button id="most" aria-label="Infinity: most pawns across wins">∞</button></div><p id="vtext"></p></div><h3 id="foeh">Opponent</h3><div id="foe"></div><div id="pal" hidden><span>Playing with your friend online</span><button id="part">Leave</button></div><h3 id="meh">You play</h3><div id="me"></div><p id="either" hidden>Online, either of you can make the first move.</p><div id="joinbox" hidden><h3>Or join a friend's game</h3><div class="join"><input id="code" placeholder="Paste link or code" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link or code from your friend"><button id="join">Join</button></div></div><p id="warn">Starting clears the game you're playing.</p><div class="foot"><button id="no">Cancel</button><button id="yes">Start</button></div></dialog>
+<dialog id="ask" aria-labelledby="askh"><h2 id="askh">New game <small id="ver">Version 19, 1 January 2027</small></h2><div id="games"></div><p id="rules"></p><h3>Board size</h3><div id="sizes"></div><div id="vars" hidden><h3>Variants</h3><div><button id="vpush">Push</button><button id="vep">En passant</button></div><h3>Goal</h3><div><button id="mcount">Across</button><button id="mlead">Instant advantage</button></div><div class="step"><span id="goall">Pawns across</span><button id="less" aria-label="Fewer">−</button><output id="goal" aria-labelledby="goall">1</output><button id="plus" aria-label="More">+</button><button id="most" aria-label="Infinity: most pawns across wins">∞</button></div><p id="vtext"></p></div><h3 id="foeh">Opponent</h3><div id="foe"></div><div id="pal" hidden><span>Playing with your friend online</span><button id="part">Leave</button></div><h3 id="meh">You play</h3><div id="me"></div><p id="either" hidden>Online, either of you can make the first move.</p><div id="joinbox" hidden><h3>Or join a friend's game</h3><div class="join"><input id="code" placeholder="Paste link or code" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link or code from your friend"><button id="join">Join</button></div></div><p id="warn">Starting clears the game you're playing.</p><div class="foot"><button id="no">Cancel</button><button id="yes">Start</button></div></dialog>
 
 
 <dialog id="set" aria-labelledby="seth"><h2 id="seth">More</h2><div class="tools"><button id="face" aria-pressed="false" aria-label="Turn White's panel to face a player opposite"><svg viewBox="0 0 24 24"><path d="M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4"/></svg><span>Face to face</span></button>
@@ -412,8 +413,15 @@ const $=id=>document.getElementById(id);
 // A link that ends in ?peer=ID joins that person's game. It is saved apart from this device's own game.
 const peerIn=t=>{t=String(t||'').trim();const m=t.match(/[?&]peer=([\w-]+)/);if(m)t=m[1];return/^[\w-]{6,64}$/.test(t)?t:null};
 let INVITE=peerIn(new URLSearchParams(location.search).get('peer'));
-if(INVITE)try{const own=JSON.parse(localStorage.getItem('othello-two')).net;if(own&&own.role==='host'&&own.id===INVITE){INVITE=null;history.replaceState(null,'',location.pathname)}}catch{}
-const KEY=INVITE?'othello-two-guest':'othello-two';
+const claim=id=>'percee-host-'+id;
+const elsewhere=async id=>{try{return(await navigator.locks.query()).held.some(l=>l.name===claim(id))}catch{return false}}; // hosted in another tab?
+// The host's own link, opened again: resume as host, unless the game is open in another tab. Then this tab is the friend.
+async function whoAmI(){
+  if(!INVITE)return;
+  let own=null;try{own=JSON.parse(localStorage.getItem('othello-two')).net}catch{}
+  if(own&&own.role==='host'&&own.id===INVITE&&!await elsewhere(INVITE)){INVITE=null;KEY='othello-two';history.replaceState(null,'',location.pathname)}
+}
+let KEY=INVITE?'othello-two-guest':'othello-two';
 const first=(k,n,opt)=>({...(GAMES[k].opt&&{opt:{...GAMES[k].opt,...opt}}),b:GAMES[k].setup(n),turn:GAMES[k].starts||1,last:-1,passed:0,over:false});
 let N=8,G={game:'breakthrough',size:8,h:[first('breakthrough',8)],n:0,hints:true,facing:false,sound:'tune',ai:null,net:null},note='',sel=-1;
 const game=()=>GAMES[G.game],cur=()=>G.h[G.n],known=new WeakMap;
@@ -440,7 +448,10 @@ const sheet=(w,h=w)=>{const c=document.createElement('canvas');c.width=Math.ceil
 const rnd=(seed=>()=>(seed=(seed*16807)%2147483647)/2147483647);
 // In a game with home sides, the board turns with the panels: Black's side is at the bottom, or at the left on a wide screen
 const turned=()=>game().sided&&wide.matches;
-const slotOf=i=>turned()?i%N*N+N-1-Math.floor(i/N):i, cellAt=k=>turned()?(N-1-k%N)*N+Math.floor(k/N):k;
+// Online, each player sees the board from their own side: for White it is turned right round
+const round=()=>!!G.net&&G.net.side===2;
+const slot0=i=>turned()?i%N*N+N-1-Math.floor(i/N):i,cell0=k=>turned()?(N-1-k%N)*N+Math.floor(k/N):k;
+const slotOf=i=>round()?N*N-1-slot0(i):slot0(i),cellAt=k=>cell0(round()?N*N-1-k:k);
 
 function makeGround(){
   const r=rnd(77),c=sheet(S),g=c.getContext('2d');
@@ -737,15 +748,16 @@ function render(){
   const s=cur(),now=performance.now(),g=game();
   const n=s.area||[0,count(s.b,1),count(s.b,2)],d=Math.abs(n[1]-n[2]),win=s.over?(s.win??most(s.b)):0,lead=s.over?win:s.turn,bs=$('board').style;
   // square root, so that a lead of one or two stones already shows
-  bs.setProperty('--lead',Math.sign(n[1]-n[2])*48*Math.sqrt(d/g.full(N)));
+  bs.setProperty('--lead',(round()?-1:1)*Math.sign(n[1]-n[2])*48*Math.sqrt(d/g.full(N)));
   bs.setProperty('--tip',n[1]>n[2]?'#111213':n[1]<n[2]?'#fff':'#8b8a85');
   // the stones show their edge to whoever plays
-  const k=lead===2?-1:1,to=wide.matches?[-k,0]:[0,k];
+  const k=(lead===2)!==round()?-1:1,to=wide.matches?[-k,0]:[0,k];
   if(to[0]!==lean.to[0]||to[1]!==lean.to[1]){lean.from=[lean.x,lean.y];lean.to=to;lean.t0=now+(still.matches?-999:260)}
-  const cl=document.body.classList;cl.toggle('over',s.over);cl.toggle('facing',G.facing);cl.toggle('mono',!g.flip);
+  const cl=document.body.classList;cl.toggle('over',s.over);cl.toggle('facing',G.facing&&!G.net);cl.toggle('round',round());cl.toggle('mono',!g.flip);
   for(const p of[1,2]){
     const el=$(p===1?'black':'white'),on=p===lead;
-    el.classList.toggle('on',on);
+    const pal=!!G.net&&p!==G.net.side;
+    el.classList.toggle('on',on||pal&&open());el.classList.toggle('dull',pal&&!linked&&!s.over&&(on||!G.n));
     let big=NAME[p],small='Waiting';
     if(s.over){big=!win?'Draw':on?NAME[p]+' wins':NAME[p];small=on?s.why??`By ${d} ${s.area?'points, land included':d===1?'stone':'stones'}`:'Game over'}
     else if(on&&bot(s)){big=auto?NAME[p]:'Thinking';small=(auto?'Autoplay, ':'Computer, ')+LEVEL[G.ai?G.ai.level:2]}
@@ -850,7 +862,7 @@ function follow(id,moves){
 const HOLD={};
 function fresh(k,size,ai,net=null,opt){
   auto=false;
-  if(G.net&&!net){send({t:'bye'});hang()}
+  if(G.net&&!net){send({t:'bye'});hang();if(free)free()}
   if(!net||!G.net||net.id!==G.net.id){gone=0;met=false}
   G.net=net;asking=-1;offer=null;withdraw();clearBubbles();
   stopThinking();clearTimeout(stepping);stepping=0;G.ai=ai;G.game=k;G.size=size;G.h=[first(k,size,opt)];G.n=0;note='';grid();resize();drop();render();
@@ -905,12 +917,19 @@ const library=async()=>{
   }
   if(!window.Peer)throw 0;
 };
+let held='',free=null;
+const hold=id=>new Promise(ok=>{
+  if(held===id||!navigator.locks)return ok(true);
+  if(free)free();held='';
+  navigator.locks.request(claim(id),{ifAvailable:true},lock=>{if(!lock)return void ok(false);held=id;ok(true);return new Promise(done=>free=()=>{free=null;held='';done()})}).catch(()=>ok(true));
+});
 function online(){
   if(!G.net)return;
   hang();const my=line,host=G.net.role==='host',again=(ms,t)=>{if(my!==line)return;if(t)say(t);clearTimeout(timer);timer=setTimeout(()=>{if(my===line)online()},ms)};
   say('Connecting');
-  library().then(()=>{
+  library().then(()=>host?hold(G.net.id):true).then(mine=>{
     if(my!==line)return;
+    if(!mine)return again(3000,'This game is open in another tab');
     const p=peer=host?new Peer(G.net.id):new Peer();
     p.on('open',()=>{if(my!==line)return;if(host){if(!linked)say('Waiting for your friend')}else dial(my)});
     p.on('connection',c=>{if(my===line&&host)wire(c,my);else c.close()});
@@ -928,10 +947,10 @@ function dial(my){
   if(my!==line||linked||!peer)return;
   if(peer.disconnected||peer.destroyed)return online();
   const c=peer.connect(G.net.id,{reliable:true,serialization:'json'});wire(c,my);
-  clearTimeout(timer);timer=setTimeout(()=>{if(my===line&&!linked){c.close();dial(my)}},9000);
+  clearTimeout(timer);timer=setTimeout(()=>{if(my===line&&!linked){c.close();dial(my)}},20000);
 }
 function wire(c,my){
-  c.on('open',()=>{if(my===line&&G.net.role==='guest'){conn=c;c.send({t:'hi',me:ME,v:5,...here4()})}});
+  c.on('open',()=>{if(my!==line||G.net.role!=='guest')return;conn=c;const greet=n=>{if(my!==line||c!==conn||linked||!c.open||n>8)return;send({t:'hi',me:ME,v:5,...here4()});setTimeout(()=>greet(n+1),2000)};greet(0)});
   c.on('data',d=>{if(my===line&&d&&typeof d==='object')hear(c,d)});
   c.on('close',()=>{if(my===line&&c===conn)lost()});
   c.on('error',()=>{});
@@ -1103,7 +1122,7 @@ $('part').onclick=()=>{$('ask').close();if(G.net)$('leave').onclick()};
 $('leave').onclick=()=>{
   send({t:'bye'});$('net').close();
   if(G.net.role==='guest'){setTimeout(()=>location.replace(here()),200);return}
-  hang();G.net=null;render();
+  hang();if(free)free();G.net=null;render();
 };
 $('join').onclick=()=>{const id=peerIn($('code').value);if(id)location.href=here()+'?peer='+id;else{$('code').value='';$('code').placeholder='That code is not valid'}};
 
@@ -1218,7 +1237,7 @@ grid();
 const ro=new ResizeObserver(resize);ro.observe($('board'));
 wide.addEventListener('change',()=>{anim=[];ghosts=[];render()});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>G);
-hot?.ready?hot.ready(start):start(hot?.data);
+whoAmI().then(()=>hot?.ready?hot.ready(start):start(hot?.data));
 }
 </script>
 </body></html>
