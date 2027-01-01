@@ -2,7 +2,7 @@
 
 A pawn race for two, on a wooden board. Play it at https://gazooye.github.io/Percee/
 
-Everything is in one file, `index.html`. There is nothing to build or install.
+The whole game is in `index.html`. The small `sw.js` beside it only shows notifications. There is nothing to build or install.
 
 ## Games
 
@@ -17,7 +17,7 @@ Each game offers several board sizes.
 
 - Two players on one touch screen
 - Against the computer: easy, medium or hard
-- Online with a friend: tap **New**, choose **Friend online**, then send the link
+- Online with a friend: tap **New**, choose **Friend online**, then send the link. Either player can start another game without a new invite.
 - Autoplay: watch the computer play both sides
 
 Online play uses [PeerJS](https://peerjs.com), loaded from a CDN only when it is needed. It connects the two browsers through the public PeerJS server.

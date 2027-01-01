@@ -31,8 +31,12 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);m
 .side small{display:block;font-size:14px;margin-top:3px;font-weight:400}
 .side output{font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .side button{min-height:48px;min-width:72px;padding:0 14px;border-radius:12px;background:#fff;color:#1a1b1d;font-weight:700;font-size:17px}.side button[hidden]{display:none}.side b{white-space:nowrap}
-@media(max-aspect-ratio:1/1) and (max-width:480px){.side:has(button:not([hidden])){gap:10px;padding-inline:14px}.side:has(button:not([hidden])) b{font-size:23px!important}.side:has(button:not([hidden])) small{font-size:13px}.side button{min-width:60px;padding:0 10px}}
+@media(max-aspect-ratio:1/1) and (max-width:480px){.side:has(button:not([hidden])){gap:10px;padding-inline:14px}.side:has(button:not([hidden])) b{font-size:23px!important}.side:has(button:not([hidden])) small{font-size:13px}.side button{min-width:60px;padding:0 10px}.side.on:has(button[data-link]:not([data-link=""],[hidden])) b{font-size:18px!important}}
 .side.on{background:var(--red);color:#fff}.side.on b{font-size:clamp(24px,6.5vw,32px)}.side.on i{transform:none}
+/* the friend's presence: green with the app open, amber away, grey unreachable */
+.side i{position:relative}.side i::after{content:"";position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;border:2px solid #222221;display:none}
+.side i.here::after{display:block;background:#3ccb6c}.side i.away::after{display:block;background:#f2b233}.side i.off::after{display:block;background:#8b8a85}
+.shake{animation:shake .5s}@keyframes shake{25%{translate:-7px}50%{translate:7px}75%{translate:-4px}}
 .facing #white{transform:rotate(180deg)}
 </style>
 <section class="side" id="white" aria-live="polite"><i></i><p><b></b><small></small></p><button hidden></button><output>2</output></section>
@@ -103,10 +107,10 @@ nav{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}nav button{grid-co
 <style>
 dialog{border:0;border-radius:22px;padding:22px;width:min(440px,92vw);max-height:94%;overflow:auto;background:#f4f1ea;color:#1a1b1d}
 dialog::backdrop{background:#000a}
-.tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;font-size:14px}.tools svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.tools [hidden]{display:none}#setok{font-weight:700}
+.tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;font-size:14px}.tools{grid-auto-flow:row;grid-template-columns:1fr 1fr}.tools svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.tools [hidden]{display:none}#setok{font-weight:700}
 dialog h2{margin:0 0 12px;font-size:24px}dialog h3{margin:0 0 8px;font-size:16px}dialog p{margin:0 0 16px;font-weight:400}
 #rules{min-height:5.4em;font-size:15px}#warn{font-size:14px;color:#5a574f;margin-bottom:12px}
-#joinbox,#linkbox,#vars{display:block!important}#joinbox[hidden],#linkbox[hidden],#vars[hidden]{display:none!important}
+#pal{grid-template-columns:1fr;grid-auto-columns:92px;align-items:center}#joinbox,#linkbox,#vars{display:block!important}#joinbox[hidden],#linkbox[hidden],#vars[hidden]{display:none!important}
 dialog div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-bottom:14px}
 dialog button{min-height:48px;border-radius:12px;background:#dfdace;padding:8px 2px}
 dialog [aria-pressed=true]{background:#1a1b1d;color:#fff}
@@ -123,14 +127,15 @@ dialog div:last-of-type{margin:0}#askh{display:flex;justify-content:space-betwee
 .mono #black i{box-shadow:0 3px 0 #3b3d41,0 6px 8px #0007}.mono #white i{box-shadow:0 3px 0 #b3aa97,0 6px 8px #0006}
 @media(max-height:520px){dialog{padding:14px 18px}dialog h2{display:none}#games svg{width:30px;height:30px}dialog div,dialog p{margin-bottom:8px}#rules{min-height:0}}
 </style>
-<dialog id="ask" aria-labelledby="askh"><h2 id="askh">New game <small id="ver">Version 16, 1 January 2027</small></h2><div id="games"></div><p id="rules"></p><h3>Board size</h3><div id="sizes"></div><div id="vars" hidden><h3>Variants</h3><div><button id="vpush">Push</button><button id="vep">En passant</button></div><h3>Goal</h3><div><button id="mcount">Across</button><button id="mlead">Instant advantage</button></div><div class="step"><span id="goall">Pawns across</span><button id="less" aria-label="Fewer">−</button><output id="goal" aria-labelledby="goall">1</output><button id="plus" aria-label="More">+</button><button id="most" aria-label="Infinity: most pawns across wins">∞</button></div><p id="vtext"></p></div><h3>Opponent</h3><div id="foe"></div><h3 id="meh">You play</h3><div id="me"></div><div id="joinbox" hidden><h3>Or join a friend's game</h3><div class="join"><input id="code" placeholder="Paste link or code" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link or code from your friend"><button id="join">Join</button></div></div><p id="warn">Starting clears the game you're playing.</p><div class="foot"><button id="no">Cancel</button><button id="yes">Start</button></div></dialog>
+<dialog id="ask" aria-labelledby="askh"><h2 id="askh">New game <small id="ver">Version 17, 1 January 2027</small></h2><div id="games"></div><p id="rules"></p><h3>Board size</h3><div id="sizes"></div><div id="vars" hidden><h3>Variants</h3><div><button id="vpush">Push</button><button id="vep">En passant</button></div><h3>Goal</h3><div><button id="mcount">Across</button><button id="mlead">Instant advantage</button></div><div class="step"><span id="goall">Pawns across</span><button id="less" aria-label="Fewer">−</button><output id="goal" aria-labelledby="goall">1</output><button id="plus" aria-label="More">+</button><button id="most" aria-label="Infinity: most pawns across wins">∞</button></div><p id="vtext"></p></div><h3 id="foeh">Opponent</h3><div id="foe"></div><div id="pal" hidden><span>Playing with your friend online</span><button id="part">Leave</button></div><h3 id="meh">You play</h3><div id="me"></div><div id="joinbox" hidden><h3>Or join a friend's game</h3><div class="join"><input id="code" placeholder="Paste link or code" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link or code from your friend"><button id="join">Join</button></div></div><p id="warn">Starting clears the game you're playing.</p><div class="foot"><button id="no">Cancel</button><button id="yes">Start</button></div></dialog>
 
 
 <dialog id="set" aria-labelledby="seth"><h2 id="seth">More</h2><div class="tools"><button id="face" aria-pressed="false" aria-label="Turn White's panel to face a player opposite"><svg viewBox="0 0 24 24"><path d="M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4"/></svg><span>Face to face</span></button>
 <button id="sound" aria-pressed="true" title="Sound style"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><span id="sl">Tune</span></button>
+<button id="bell" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15zM10 21h4"/></svg><span>Notify me</span></button>
 <button id="full" hidden><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg><span>Full screen</span></button></div><div><button id="setok">Close</button></div></dialog>
 <dialog id="net" aria-labelledby="neth"><h2 id="neth">Play online</h2><p id="nets" role="status"></p><div id="linkbox"><h3>Send this link to your friend</h3><div class="join"><input id="link" readonly aria-label="Link for your friend"><button id="copy">Copy</button><button id="share" hidden>Share</button></div><p id="local" hidden>This copy is opened from a file, so the link won't open on another device. Your friend can open their own copy, tap New, then Friend online, and paste the link there.</p></div><div><button id="leave">Leave game</button><button id="nok">Close</button></div></dialog>
-<dialog id="say" aria-labelledby="sayh"><h2 id="sayh">Undo?</h2><p>Your friend asks to take back their last move.</p><div><button id="sayn">No</button><button id="sayy">Allow</button></div></dialog>
+<dialog id="say" aria-labelledby="sayh"><h2 id="sayh"></h2><p id="sayt"></p><div><button id="sayn">No</button><button id="sayy">Allow</button></div></dialog>
 
 <script id="core">
 // Rules and computer players. This block also runs inside a worker, so it touches nothing on the page.
@@ -406,7 +411,9 @@ const think=(k,n,s,level)=>k==='sygo'?playOut(n,s,level):lookAhead(k,n,s,level);
 const $=id=>document.getElementById(id);
 // A link that ends in ?peer=ID joins that person's game. It is saved apart from this device's own game.
 const peerIn=t=>{t=String(t||'').trim();const m=t.match(/[?&]peer=([\w-]+)/);if(m)t=m[1];return/^[\w-]{6,64}$/.test(t)?t:null};
-const INVITE=peerIn(new URLSearchParams(location.search).get('peer')),KEY=INVITE?'othello-two-guest':'othello-two';
+let INVITE=peerIn(new URLSearchParams(location.search).get('peer'));
+if(INVITE)try{const own=JSON.parse(localStorage.getItem('othello-two')).net;if(own&&own.role==='host'&&own.id===INVITE){INVITE=null;history.replaceState(null,'',location.pathname)}}catch{}
+const KEY=INVITE?'othello-two-guest':'othello-two';
 const first=(k,n,opt)=>({...(GAMES[k].opt&&{opt:{...GAMES[k].opt,...opt}}),b:GAMES[k].setup(n),turn:GAMES[k].starts||1,last:-1,passed:0,over:false});
 let N=8,G={game:'breakthrough',size:8,h:[first('breakthrough',8)],n:0,hints:true,facing:false,sound:'tune',ai:null,net:null},note='',sel=-1;
 const game=()=>GAMES[G.game],cur=()=>G.h[G.n],known=new WeakMap;
@@ -420,7 +427,7 @@ const robot=s=>!!G.ai&&!s.over&&s.turn===G.ai.side; // ai: null for two people, 
 // Games saved by the first versions had no game, size or sound style
 const load=d=>{
   if(!d||!Array.isArray(d.h))return null;
-  const o={game:GAMES[d.game]?d.game:'othello',size:d.size||8,h:d.h,n:d.n,hints:d.hints!==false,facing:!!d.facing,sound:d.sound===false?'off':['roll','off'].includes(d.sound)?d.sound:'tune',ai:d.ai&&[1,2].includes(d.ai.side)&&[1,2,3].includes(d.ai.level)?d.ai:null,fast:!!d.fast,net:d.net&&d.net.role==='host'&&peerIn(d.net.id)&&[1,2].includes(d.net.side)?{role:'host',id:d.net.id,side:d.net.side}:null};
+  const o={game:GAMES[d.game]?d.game:'othello',size:d.size||8,h:d.h,n:d.n,hints:d.hints!==false,facing:!!d.facing,sound:d.sound===false?'off':['roll','off'].includes(d.sound)?d.sound:'tune',ai:d.ai&&[1,2].includes(d.ai.side)&&[1,2,3].includes(d.ai.level)?d.ai:null,fast:!!d.fast,notify:!!d.notify,net:d.net&&d.net.role==='host'&&peerIn(d.net.id)&&[1,2].includes(d.net.side)?{role:'host',id:d.net.id,side:d.net.side}:null};
   return o.h[o.n]&&o.h.every(s=>Array.isArray(s.b)&&s.b.length===o.size**2)?o:null;
 };
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch{}};
@@ -740,19 +747,21 @@ function render(){
     let big=NAME[p],small='Waiting';
     if(s.over){big=!win?'Draw':on?NAME[p]+' wins':NAME[p];small=on?s.why??`By ${d} ${s.area?'points, land included':d===1?'stone':'stones'}`:'Game over'}
     else if(on&&bot(s)){big=auto?NAME[p]:'Thinking';small=(auto?'Autoplay, ':'Computer, ')+LEVEL[G.ai?G.ai.level:2]}
-    else if(on&&G.net&&p!==G.net.side){big='Their turn';small=linked?'Friend online':netNote}
+    else if(on&&G.net&&p!==G.net.side){big='Their turn';small=whereabouts()}
     else if(on){big='Your turn';small=note||(G.net&&!linked?netNote:G.game==='sygo'?s.grow?s.grow.both?'Grow, then add one':'Grow others, or stop':s.passes?NAME[3-p]+' passed':'Add a stone or grow':s.passed?`${NAME[s.passed]} can't move, play again`:sel>=0?'Now choose a square':g.pick?`Tap a ${g.sided?'pawn':'stone'} to move`:NAME[p]+' to play')}
     else if(s.passed===p)small=s.passes?'Passed':'No move, turn skipped';
-    else if(G.net&&G.net.side!==p)small=linked?'Friend online':netNote;
+    else if(G.net&&G.net.side!==p)small=whereabouts();
+    else if(G.net&&note)small=note;
     else if(G.ai&&G.ai.side===p)small='Computer, '+LEVEL[G.ai.level];
     const o=rules();
-    if(o&&(o.goal>1||o.mode==='most')&&!s.over&&!(on&&note)&&!(G.net&&!linked)){
+    if(o&&(o.goal>1||o.mode==='most')&&!s.over&&!(note&&(on||G.net&&p===G.net.side))&&!(G.net&&!linked)){
       const a=g.across(s.b,p,N),up=a-g.across(s.b,3-p,N);
       small=o.mode==='most'?`${a} across`:o.mode==='lead'?`${a} across, ${up>0?up+' of '+o.goal+' ahead':'needs '+o.goal+' ahead'}`:`${a} of ${o.goal} across`;
     }
     el.querySelector('b').textContent=big;el.querySelector('small').textContent=small;el.querySelector('output').textContent=n[p];
     const act=el.querySelector('button');const link=!!G.net&&G.net.role==='host'&&!linked&&p!==G.net.side;
-    act.hidden=!link&&!(on&&G.game==='sygo'&&!s.over&&!away(s));act.textContent=link?'Link':s.grow?'Done':'Pass';act.dataset.link=link?1:'';
+    const poke=!!G.net&&p!==G.net.side&&!link&&met&&(gone>0||!linked);
+    act.hidden=!link&&!poke&&!(on&&G.game==='sygo'&&!s.over&&!away(s));act.textContent=link?'Link':poke?'Nudge':s.grow?'Done':'Pass';act.dataset.link=link?1:poke?2:'';
   }
   const ok=new Set(legal(s).filter(m=>sel<0||m.from===sel).map(m=>m.to));
   cells.forEach((c,k)=>{const i=cellAt(k);c.dataset.i=i;c.setAttribute('aria-label',`${'abcdefghijkl'[i%N]}${Math.floor(i/N)+1}, ${s.b[i]?NAME[s.b[i]]:'empty'}${i===sel?', selected':ok.has(i)?', playable':''}`)});
@@ -760,6 +769,8 @@ function render(){
   $('ai').setAttribute('d',!auto?'M7 4.5v15l12-7.5z':fast?'M4 5v14l8-7zM12 5v14l8-7z':'M12 7v5l3.500 2M12 3.500a8.500 8.500 0 1 0 .01 0');$('al').textContent=!auto?'Autoplay':fast?'Fast':'1 s min';
   $('ui').setAttribute('d',auto?'M6 6h12v12H6z':'M8 5 3.5 9.5 8 14M4 9.5h10a5.5 5.5 0 0 1 0 11h-3');$('ul').textContent=auto?'Stop':'Undo';
   $('auto').hidden=$('redo').hidden=!!G.net;$('talk').hidden=!G.net;$('talk').disabled=!linked;if(!linked&&!$('chat').hidden)closeChat();
+  $('bell').setAttribute('aria-pressed',!!G.notify);
+  presence();
   for(const q of bubbles)settle(q);
   $('undo').disabled=auto?false:G.net?!linked||myLast()<0:!G.h.slice(0,G.n).some(q=>!robot(q));$('redo').disabled=!!G.net||G.n>=G.h.length-1;
   $('hints').setAttribute('aria-pressed',G.hints);$('face').setAttribute('aria-pressed',G.facing);
@@ -787,7 +798,7 @@ function tap(i){
 function commit(m,theirs){
   const s=cur();sel=-1;note='';
   if(G.net&&!theirs)send({t:'move',n:G.n,m:pack(m)});
-  asking=-1;if($('say').open)$('say').close();
+  asking=-1;withdraw('undo');
   G.h.length=G.n+1;const t=extend(G.h,m);
   G.h.push(t);G.n++;if(t.over)auto=false;change(s,t,false);render();
 }
@@ -838,11 +849,16 @@ const HOLD={};
 function fresh(k,size,ai,net=null,opt){
   auto=false;
   if(G.net&&!net){send({t:'bye'});hang()}
-  G.net=net;asking=-1;
-  stopThinking();clearTimeout(stepping);stepping=0;G.ai=ai;G.game=k;G.size=size;G.h=[first(k,size,opt)];G.n=0;note='';grid();resize();
+  if(!net||!G.net||net.id!==G.net.id){gone=0;met=false}
+  G.net=net;asking=-1;offer=null;withdraw();clearBubbles();
+  stopThinking();clearTimeout(stepping);stepping=0;G.ai=ai;G.game=k;G.size=size;G.h=[first(k,size,opt)];G.n=0;note='';grid();resize();drop();render();
+}
+const clearBubbles=()=>{for(const q of[...bubbles])q.end()};
+function drop(){ // the opening stones fall into place
+  if($('ask').open)$('ask').close();
   const now=performance.now(),when=[];
   cur().b.forEach((v,i)=>{if(v){const w=Math.random()*420;when.push(w);anim[i]={kind:'drop',to:v,t0:now+w,d:240}}});
-  quiet=now+700;render();sing(()=>when.forEach(w=>{const t=ac.currentTime+(w+150)/1000;tick(t,2400,.3,.03,out);ring(t,380+Math.random()*200,.12,.07,out)}));
+  quiet=now+700;sing(()=>when.forEach(w=>{const t=ac.currentTime+(w+150)/1000;tick(t,2400,.3,.03,out);ring(t,380+Math.random()*200,.12,.07,out)}));
 }
 
 $('grid').addEventListener('click',e=>{const c=e.target.closest('button');if(c)tap(+c.dataset.i)});
@@ -853,7 +869,7 @@ $('grid').addEventListener('keydown',e=>{
   cells[i].tabIndex=-1;cells[j].tabIndex=0;cells[j].focus();
 });
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();if(!e.shiftKey)undo();else if(!G.net)go(1)}});
-for(const p of['black','white'])$(p).querySelector('button').onclick=()=>{const s=cur();if($(p).querySelector('button').dataset.link)return showNet();if(!s.over&&!away(s)&&!stepping)commit({act:true})};
+for(const p of['black','white'])$(p).querySelector('button').onclick=()=>{const s=cur();const k=$(p).querySelector('button').dataset.link;if(k)return k==='2'?nudge():showNet();if(!s.over&&!away(s)&&!stepping)commit({act:true})};
 $('undo').onclick=()=>undo();$('redo').onclick=()=>{if(!G.net)go(1)};
 $('auto').onclick=()=>{if(stepping||G.net||cur().over)return;if(auto){fast=G.fast=!fast;render()}else setAuto(true)};
 $('more').onclick=()=>$('set').showModal();$('setok').onclick=()=>$('set').close();
@@ -867,7 +883,7 @@ $('sound').onclick=()=>{
 // ---------- online play through PeerJS: two browsers talk directly, moves are checked by this side's own rules ----------
 // The host owns the game: whenever the two disagree, the guest receives the host's list of moves and replays it.
 const PEERJS=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
-let peer=null,conn=null,line=0,netNote='',heard=0,timer=0,asking=-1,wanted=-1;
+let peer=null,conn=null,line=0,netNote='',heard=0,timer=0,asking=-1;
 const code=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>'abcdefghijkmnpqrstuvwxyz23456789'[v%32]).join('');
 const ME=(()=>{try{let v=sessionStorage.getItem('othello-me');if(!v)sessionStorage.setItem('othello-me',v=code(16));return v}catch{return code(16)}})();
 const pack=m=>m.act?[-1,-1,0]:[m.from,m.to,m.grow?2:m.jump?1:0];
@@ -913,53 +929,64 @@ function dial(my){
   clearTimeout(timer);timer=setTimeout(()=>{if(my===line&&!linked){c.close();dial(my)}},9000);
 }
 function wire(c,my){
-  c.on('open',()=>{if(my===line&&G.net.role==='guest'){conn=c;c.send({t:'hi',me:ME,v:3})}});
+  c.on('open',()=>{if(my===line&&G.net.role==='guest'){conn=c;c.send({t:'hi',me:ME,v:4,...here4()})}});
   c.on('data',d=>{if(my===line&&d&&typeof d==='object')hear(c,d)});
   c.on('close',()=>{if(my===line&&c===conn)lost()});
   c.on('error',()=>{});
 }
 function lost(){
-  linked=false;conn=null;asking=-1;if($('say').open)$('say').close();
+  gone=gone||heard||Date.now();clearTimeout(reply);
+  linked=false;conn=null;asking=-1;offer=null;withdraw();
   say(G.net.role==='host'?'Waiting for your friend':'Reconnecting');
   if(G.net.role==='guest'){const my=line;clearTimeout(timer);timer=setTimeout(()=>dial(my),1000)}
 }
-const sync=()=>send({t:'game',game:G.game,size:G.size,side:3-G.net.side,opt:cur().opt,moves:G.h.slice(1,G.n+1).map(s=>pack(s.mv))});
+const sync=()=>send({t:'game',...here4(),game:G.game,size:G.size,side:3-G.net.side,opt:cur().opt,moves:G.h.slice(1,G.n+1).map(s=>pack(s.mv))});
 const plain=o=>!o||!o.push&&o.goal===1&&o.mode!=='most';
-const unsure=()=>G.net.role==='host'?sync():send({t:'hi',me:ME,v:3});
+const unsure=()=>G.net.role==='host'?sync():send({t:'hi',me:ME,v:4,...here4()});
 function hear(c,d){
   const host=G.net.role==='host';
   if(host&&d.t==='hi'){
     if(linked&&c!==conn&&d.me!==G.net.guest){try{c.send({t:'full'})}catch{}setTimeout(()=>c.close(),800);return}
     if((d.v|0)<3&&!plain(cur().opt))return say('Your friend needs the newest version');
     const old=conn;conn=c;if(old&&old!==c)old.close();
-    G.net.guest=String(d.me).slice(0,32);heard=Date.now();linked=true;sync();say('Connected');if($('net').open)$('net').close();return;
+    G.net.guest=String(d.me).slice(0,32);rival=d.v|0;heard=Date.now();gone=d.on===false?Date.now():0;met=linked=true;sync();say('Connected');if($('net').open)$('net').close();return;
   }
   if(c!==conn)return;
   heard=Date.now();const s=cur();
   if(d.t==='ping')return;
-  if(d.t==='say'){if(typeof d.x==='string'&&d.x.trim()&&Date.now()-spoke>250){spoke=Date.now();bubble(3-G.net.side,d.i,d.x)}return}
+  if(d.t==='here'){gone=d.on?0:gone||Date.now();return render()}
+  if(d.t==='nudge')return nudgedBy();
+  if(d.t==='nudged'){clearTimeout(reply);if(!d.ok)return unheard();note='Nudge delivered';return render()}
+  if(d.t==='say'){if(typeof d.x==='string'&&d.x.trim()&&Date.now()-spoke>250){spoke=Date.now();bubble(3-G.net.side,d.i,d.x);notify(d.x.trim().slice(0,80))}return}
   if(d.t==='full'){hang();return say('Someone else has already joined')}
   if(d.t==='bye'){if(host)return lost();hang();return say('Your friend left')}
   if(!host&&d.t==='game')return take(d);
   if(d.t==='move'){
     const m=!stepping&&d.n===G.n&&s.turn!==G.net.side&&unpack(s,d.m);
-    return m?commit(m,true):unsure();
+    if(!m)return unsure();
+    commit(m,true);const t=cur();return void notify(t.over?'The game is over':t.turn===G.net.side?'Your turn':'Your friend has moved');
   }
-  if(d.t==='undo?'&&Number.isInteger(d.to)&&d.to>=0&&d.to<G.n&&G.h[d.to].turn!==G.net.side){wanted=d.to;if(!$('say').open)$('say').showModal();return}
+  if(d.t==='undo?'&&Number.isInteger(d.to)&&d.to>=0&&d.to<G.n&&G.h[d.to].turn!==G.net.side){
+    const to=d.to;return question('undo','Undo?','Your friend asks to take back their last move.',()=>{if(to<G.n){send({t:'undo!',to});rewind(to)}},()=>send({t:'undo-'}));
+  }
+  if(d.t==='new?')return proposed(d);
+  if(d.t==='new!'){if(host&&offer)deal(offer,offer.side);return}
+  if(d.t==='new-'&&offer){offer=null;note='Your friend would rather play on';return render()}
   if(d.t==='undo!'&&asking>=0&&d.to===asking){asking=-1;return rewind(d.to)}
   if(d.t==='undo-'&&asking>=0){asking=-1;note='Undo refused';render()}
 }
 function take(d){ // the guest rebuilds the host's game by replaying it
-  if(!Object.hasOwn(GAMES,d.game)||!GAMES[d.game].sizes.includes(d.size)||![1,2].includes(d.side)||!Array.isArray(d.moves))return;
-  const o=d.opt&&typeof d.opt==='object'?d.opt:{},opt=GAMES[d.game].opt&&{push:o.push===true,ep:o.ep===true&&o.push===true,goal:Number.isInteger(o.goal)?Math.min(d.size,Math.max(1,o.goal)):1,mode:['lead','most'].includes(o.mode)?o.mode:'count'};
+  const q=setup(d);if(!q||!Array.isArray(d.moves))return;
+  const opt=q.opt;offer=null;withdraw();
   const same=JSON.stringify(opt)===JSON.stringify(cur().opt&&{push:cur().opt.push,ep:cur().opt.ep,goal:cur().opt.goal,mode:cur().opt.mode})&&linked===false&&G.game===d.game&&G.size===d.size&&G.n===d.moves.length&&G.h.slice(1,G.n+1).every((s,i)=>String(pack(s.mv))===String(d.moves[i]));
   clearTimeout(timer);clearTimeout(stepping);stepping=0;G.net.side=d.side;
   if(!same){
     G.game=d.game;G.size=N=d.size;const h=[first(d.game,d.size,opt)];
     for(const a of d.moves){const m=unpack(h[h.length-1],a);if(!m)break;h.push(extend(h,m))}
-    G.h=h;G.n=h.length-1;note='';grid();resize();
+    G.h=h;G.n=h.length-1;note='';grid();resize();clearBubbles();if(!G.n)drop();
   }
-  linked=true;say('Connected');if($('net').open)$('net').close();
+  if(!linked||d.on)gone=d.on===false?gone||Date.now():0;
+  met=linked=true;say('Connected');if($('net').open)$('net').close();
 }
 const myLast=()=>{for(let k=G.n-1;k>=0;k--)if(G.h[k].turn===G.net.side)return k;return-1};
 function rewind(to){
@@ -974,31 +1001,102 @@ function undo(){
   const to=myLast();if(!linked||stepping||to<0)return;
   asking=to;note='Asking to undo';send({t:'undo?',to});render();
 }
-$('sayy').onclick=()=>{$('say').close();if(wanted<G.n){send({t:'undo!',to:wanted});rewind(wanted)}};
-$('sayn').onclick=()=>{$('say').close();send({t:'undo-'})};
-$('say').oncancel=()=>send({t:'undo-'});
-setInterval(()=>{if(!linked)return;send({t:'ping'});if(Date.now()-heard>14000){const c=conn;lost();try{c.close()}catch{}}},4000);
+let poll=null; // the friend's question on screen: {kind, yes, no}
+function question(kind,title,text,yes,no){
+  if(poll&&poll.kind==='new')return no(); // one question at a time; a new game outranks an undo
+  poll={kind,yes,no};$('sayh').textContent=title;$('sayt').textContent=text;if(!$('say').open)$('say').showModal();
+}
+const answered=ok=>{const q=poll;poll=null;if($('say').open)$('say').close();if(q)ok?q.yes():q.no()};
+const withdraw=kind=>{if(poll&&(!kind||poll.kind===kind)){poll=null;if($('say').open)$('say').close()}};
+$('sayy').onclick=()=>answered(true);$('sayn').onclick=()=>answered(false);
+$('say').oncancel=e=>{e.preventDefault();answered(false)};
+
+// ---------- another game with the same friend: either side may propose, the host deals ----------
+// ---------- presence and nudges ----------
+let gone=0,met=false,nudged=0,reply=0; // gone: when the friend left the app, 0 while they have it open
+const span=ms=>{const s=Math.max(0,Math.floor(ms/1000)),m=Math.floor(s/60),p=v=>String(v).padStart(2,'0');return m<60?m+':'+p(s%60):m<1440?Math.floor(m/60)+' h '+p(m%60):Math.floor(m/1440)+' d '+Math.floor(m%1440/60)+' h'};
+const whereabouts=()=>gone?'Away for '+span(Date.now()-gone):linked?'Friend online':netNote;
+const friendBox=()=>$(G.net.side===1?'white':'black'); // a guest without a colour yet sees the host as black
+function presence(){
+  for(const p of['black','white'])$(p).querySelector('i').className='';
+  if(!G.net)return;
+  const el=friendBox();el.querySelector('i').className=linked?gone?'away':'here':met?'off':'';
+  if(gone&&!cur().over)el.querySelector('small').textContent=whereabouts();
+}
+setInterval(()=>{if(G.net&&gone&&!document.hidden)presence()},1000);
+const here4=()=>({on:!document.hidden});
+let worker=null;
+const canNotify='serviceWorker'in navigator&&'Notification'in window&&isSecureContext&&location.protocol.startsWith('http');
+const enlist=()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(w=>worker=w);
+function notify(text){ // only while the app is in the background; true if it went out
+  if(!document.hidden||!worker||!G.notify||Notification.permission!=='granted')return false;
+  worker.showNotification('Percée',{body:text,tag:'percee',renotify:true,vibrate:[120,60,120],data:location.href}).catch(()=>{});return true;
+}
+function nudge(){
+  if(!linked)return showNet();
+  if(Date.now()-nudged<4000)return;nudged=Date.now();
+  note='Nudging your friend';send({t:'nudge'});render();
+  clearTimeout(reply);reply=setTimeout(()=>unheard(),4000);
+}
+function unheard(){note='';render();showNet("Your friend's phone can't be reached from here. Send them the link instead")}
+function nudgedBy(){
+  const seen=!document.hidden||notify('Your friend is waiting for you');
+  send({t:'nudged',ok:seen});
+  if(!document.hidden){if(navigator.vibrate)try{navigator.vibrate([120,60,120])}catch{}sing(()=>announce(ac.currentTime,3));const b=friendBox();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
+}
+$('bell').hidden=!canNotify;
+$('bell').onclick=async()=>{
+  if(G.notify){G.notify=false;return render()}
+  try{if(await Notification.requestPermission()!=='granted'){$('bell').lastElementChild.textContent='Blocked';return}await enlist();G.notify=true;render()}catch{$('bell').lastElementChild.textContent='Not available'}
+};
+
+let offer=null,rival=0; // my open proposal; the protocol version the friend speaks
+const idle=()=>!G.n||cur().over;
+const setup=d=>{ // checks a setup that came over the line; side is the sender's own colour
+  if(!d||!Object.hasOwn(GAMES,d.game)||!GAMES[d.game].sizes.includes(d.size)||![1,2].includes(d.side))return null;
+  const o=d.opt&&typeof d.opt==='object'?d.opt:{},opt=GAMES[d.game].opt&&{push:o.push===true,ep:o.ep===true&&o.push===true,goal:Number.isInteger(o.goal)?Math.min(d.size,Math.max(1,o.goal)):1,mode:['lead','most'].includes(o.mode)?o.mode:'count'};
+  return{game:d.game,size:d.size,side:d.side,opt};
+};
+const title=d=>{const o=d.opt,x=o?[o.push&&'push',o.ep&&'en passant',o.mode==='most'?'most pawns across':o.goal>1&&(o.mode==='lead'?o.goal+' ahead':o.goal+' across')].filter(Boolean):[];return`${GAMES[d.game].name} ${d.size}×${d.size}${x.length?' ('+x.join(', ')+')':''}`};
+const deal=(d,side)=>{offer=null;fresh(d.game,d.size,null,{...G.net,side},d.opt);sync()};
+function propose(d){
+  if(G.net.role==='host'&&(idle()||rival<4))return deal(d,d.side);
+  offer=d;note='Asked for a new game';send({t:'new?',...d});render();
+}
+function proposed(d){
+  const q=setup(d);if(!q)return;
+  const host=G.net.role==='host',yes=()=>host?deal(q,3-q.side):send({t:'new!'});
+  if(idle())return yes();
+  notify('Your friend proposes a new game');
+  question('new','New game?',`Your friend wants to play ${title(q)}. You would be ${NAME[3-q.side]}. The current game would end.`,yes,()=>send({t:'new-'}));
+}
+setInterval(()=>{if(!linked)return;send({t:'ping'});if(Date.now()-heard>(gone?150000:14000)){const c=conn;lost();try{c.close()}catch{}}},4000);
 document.addEventListener('visibilitychange',()=>{ // phones cut the link when the app is in the background
-  if(document.hidden||!G.net)return;
-  if(linked){send({t:'ping'});heard=Math.min(Date.now(),heard+9000>Date.now()?heard:Date.now()-9000)}
+  if(!G.net)return;
+  if(linked)send({t:'here',...here4()});
+  if(document.hidden)return;
+  presence();
+  if(linked)heard=Math.max(heard,Date.now()-9000); // five seconds for the friend to answer before reconnecting
   else if(!peer||peer.disconnected||peer.destroyed)online();
+  else if(G.net.role==='guest')dial(line);
 });
 addEventListener('pagehide',()=>{try{peer&&peer.destroy()}catch{}});
 addEventListener('pageshow',e=>{if(e.persisted&&G.net)online()});
 const here=()=>{const u=new URL(location.href);u.search=u.hash='';return u.href};
-function showNet(){
+function showNet(why){
   const host=G.net.role==='host';
-  $('linkbox').hidden=!host;if(host){$('link').value=here()+'?peer='+G.net.id;$('local').hidden=location.protocol!=='file:'}
-  $('nets').textContent=linked?'Connected. Have a good game!':netNote+'.';$('copy').textContent='Copy';
+  $('linkbox').hidden=!host&&!met;{$('link').value=here()+'?peer='+G.net.id;$('local').hidden=location.protocol!=='file:'}
+  $('nets').textContent=why?why+'.':linked?'Connected. Have a good game!':netNote+'.';$('copy').textContent='Copy';
   if(!$('net').open)$('net').showModal();
 }
 $('copy').onclick=async()=>{const i=$('link');i.select();let ok=false;try{await navigator.clipboard.writeText(i.value);ok=true}catch{try{ok=document.execCommand('copy')}catch{}}$('copy').textContent=ok?'Copied':'Select it'};
 $('share').hidden=!navigator.share;
 $('share').onclick=()=>{ // a file address is refused as a link, so it goes as text
-  const url=$('link').value,text='Play '+game().name+' with me!',d=location.protocol.startsWith('http')?{title:'Percée',text,url}:{title:'Percée',text:text+' '+url};
+  const url=$('link').value,text=met?'Come back to our game of '+game().name+'!':'Play '+game().name+' with me!',d=location.protocol.startsWith('http')?{title:'Percée',text,url}:{title:'Percée',text:text+' '+url};
   navigator.share(d).catch(()=>{});
 };
 $('nok').onclick=()=>$('net').close();
+$('part').onclick=()=>{$('ask').close();if(G.net)$('leave').onclick()};
 $('leave').onclick=()=>{
   send({t:'bye'});$('net').close();
   if(G.net.role==='guest'){setTimeout(()=>location.replace(here()),200);return}
@@ -1079,8 +1177,9 @@ function menu(){
     $('rules').textContent='Move one step forward, straight or diagonally. Capture only diagonally. '+aim;
     $('vtext').textContent=[o.push&&'Push: a pawn with a friend right behind it may go two empty squares straight ahead.',o.ep&&'En passant: right after a push, step diagonally onto the skipped square to take the pawn that pushed.',(most||o.goal>1)&&'Pawns that have crossed stay there and count. You lose as soon as you have too few pawns left to win.'].filter(Boolean).join(' ');
   }
-  $('meh').hidden=$('me').hidden=!pickA;$('joinbox').hidden=pickA!==9;$('yes').textContent=pickA===9&&!linked?'Create link':'Start';
-  $('warn').hidden=!G.n||cur().over;
+  const pal=!!G.net&&linked;$('foeh').hidden=$('foe').hidden=pal;$('pal').hidden=!pal;
+  $('meh').hidden=$('me').hidden=!pickA;$('joinbox').hidden=pickA!==9||pal;$('yes').textContent=pal?idle()?'Start':'Propose':pickA===9?'Create link':'Start';
+  $('warn').hidden=idle();$('warn').textContent=pal?'Your friend will be asked, since a game is under way.':"Starting clears the game you're playing.";
 }
 $('games').innerHTML=['breakthrough','othello','ataxx','sygo'].map(k=>[k,GAMES[k]]).map(([k,g])=>`<button data-g="${k}"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="6" fill="${g.felt[1]}"/>${({othello:[[12,12,0],[28,12,1],[12,28,1],[28,28,0]],ataxx:[[9,9,1],[31,31,1],[31,9,0],[9,31,0],[20,20,1]],breakthrough:[[9,9,0],[20,9,0],[31,9,0],[9,31,1],[20,20,1],[31,31,1]],sygo:[[9,20,1],[20,9,1],[31,20,1],[20,31,1],[20,20,0],[31,31,0],[9,31,0]]})[k].map(([x,y,b])=>`<circle cx="${x}" cy="${y}" r="${k==='othello'?6.5:4.6}" fill="${b?'#111213':'#f7f4ec'}"/>`).join('')}</svg>${g.name}</button>`).join('');
 // 19 by 19 needs a tablet: on a small screen Sygo starts on 9 by 9
@@ -1088,7 +1187,7 @@ const usual=k=>k==='sygo'&&$('board').clientWidth<520?9:GAMES[k].size;
 for(const[id,f]of[['foe',v=>pickA=v],['me',v=>pickP=v]])$(id).onclick=e=>{const b=e.target.closest('button');if(b){f(+b.dataset.v);menu()}};
 $('games').onclick=e=>{const b=e.target.closest('button');if(b){pickG=b.dataset.g;pickN=pickG===G.game?G.size:usual(pickG);menu()}};
 $('sizes').onclick=e=>{const b=e.target.closest('button');if(b){pickN=+b.dataset.n;menu()}};
-$('new').onclick=()=>{pickG=G.game;pickN=G.size;if(cur().opt)pickO={...GAMES.breakthrough.opt,...cur().opt};setAuto(false);if(G.net&&G.net.role==='guest')return showNet();pickA=G.net?9:G.ai?G.ai.level:0;pickP=G.net?G.net.side:G.ai?3-G.ai.side:1;menu();$('ask').showModal()};
+$('new').onclick=()=>{pickG=G.game;pickN=G.size;if(cur().opt)pickO={...GAMES.breakthrough.opt,...cur().opt};setAuto(false);if(G.net&&G.net.role==='guest'&&!linked)return showNet();pickA=G.net?9:G.ai?G.ai.level:0;pickP=G.net?cur().over?3-G.net.side:G.net.side:G.ai?3-G.ai.side:1;menu();$('ask').showModal()};
 $('vpush').onclick=()=>{pickO.push=!pickO.push;if(!pickO.push)pickO.ep=false;menu()};
 $('vep').onclick=()=>{pickO.ep=!pickO.ep;if(pickO.ep)pickO.push=true;menu()}; // no pushes, nothing to take en passant
 $('less').onclick=()=>{if(pickO.mode==='most'){pickO.mode='count';pickO.goal=pickN}else pickO.goal--;menu()};
@@ -1096,9 +1195,11 @@ $('plus').onclick=()=>{if(pickO.goal>=pickN)pickO.mode='most';else pickO.goal++;
 $('most').onclick=()=>{pickO.mode=pickO.mode==='most'?'count':'most';menu()};
 $('mcount').onclick=()=>{if(pickO.mode==='lead')pickO.mode='count';menu()};$('mlead').onclick=()=>{if(pickO.mode!=='lead'){pickO.mode='lead';if(pickO.goal<2)pickO.goal=2}menu()};
 $('no').onclick=()=>$('ask').close();$('yes').onclick=()=>{$('ask').close();
+  if(G.net&&linked)return propose({game:pickG,size:pickN,side:pickP,opt:GAMES[pickG].opt&&{...pickO}});
+  if(G.net&&G.net.role==='guest')return showNet(); // the line dropped while the menu was open
   if(pickA!==9)return fresh(pickG,pickN,pickA?{side:3-pickP,level:pickA}:null,null,pickO);
   const old=G.net;fresh(pickG,pickN,null,old?{...old,side:pickP}:{role:'host',id:'percee-'+code(14),side:pickP},pickO);
-  if(old&&linked)sync();else{if(!old)online();showNet()}
+  if(!old)online();showNet();
 };
 
 const start=d=>{
@@ -1107,6 +1208,7 @@ const start=d=>{
   fast=!!G.fast;
   if(INVITE){G.ai=null;G.net={role:'guest',id:INVITE,side:0}}
   grid();resize();render();lean.t0=-1e4;ask();
+  if(canNotify&&G.notify&&Notification.permission==='granted')enlist().catch(()=>{});
   if(G.net)online();
 };
 grid();
